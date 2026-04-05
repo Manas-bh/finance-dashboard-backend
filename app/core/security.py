@@ -1,11 +1,19 @@
-from fastapi import Header, HTTPException
-from fastapi import Depends
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from jose import jwt
 
-def get_current_user(x_role: str = Header(...)):
-    if x_role not in ["viewer", "analyst", "admin"]:
-        raise HTTPException(status_code=400, detail="Invalid role")
-    
-    return {"role": x_role}
+from app.core.auth import SECRET_KEY, ALGORITHM
+
+security = HTTPBearer()
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload
+    except:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 
 def require_role(roles: list):

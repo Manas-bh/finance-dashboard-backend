@@ -1,4 +1,5 @@
 from app.repositories.user_repository import UserRepository
+from app.core.auth import hash_password
 
 class UserService:
     def __init__(self):
@@ -12,3 +13,6 @@ class UserService:
 
     def update_user(self, db, user, data):
         return self.repo.update(db, user, data)
+    def create_user(self, db, data):
+        data["password"] = hash_password(data["password"])
+        return self.repo.create(db, data)
