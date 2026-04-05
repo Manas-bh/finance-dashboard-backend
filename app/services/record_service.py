@@ -1,0 +1,18 @@
+from app.repositories.record_repository import RecordRepository
+
+class RecordService:
+    def __init__(self):
+        self.repo = RecordRepository()
+
+    def create_record(self, db, data, user):
+        data["user_id"] = user.get("id", "mock-user")  # mock for now
+        return self.repo.create(db, data)
+
+    def get_records(self, db, filters):
+        return self.repo.get_all(db, filters)
+
+    def update_record(self, db, record, data):
+        return self.repo.update(db, record, data)
+
+    def delete_record(self, db, record):
+        return self.repo.delete(db, record)

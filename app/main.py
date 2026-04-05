@@ -3,10 +3,12 @@ from fastapi import FastAPI
 from app.db.base import Base
 from app.db.session import engine
 from app.api.user_routes import router as user_router
+from app.api.record_routes import router as record_router
 
 app = FastAPI(title="Finance Dashboard API")
 
 app.include_router(user_router)
+app.include_router(record_router)
 
 @app.on_event("startup")
 def on_startup():
