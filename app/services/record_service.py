@@ -5,7 +5,8 @@ class RecordService:
         self.repo = RecordRepository()
 
     def create_record(self, db, data, user):
-        data["user_id"] = user.get("id", "mock-user")  # mock for now
+        data = data.copy()
+        data["user_id"] = user.get("user_id")
         return self.repo.create(db, data)
 
     def get_records(self, db, filters):

@@ -4,11 +4,15 @@ from app.models.record import Record
 class RecordRepository:
 
     def create(self, db: Session, data: dict):
-        record = Record(**data)
-        db.add(record)
-        db.commit()
-        db.refresh(record)
-        return record
+        try:
+            record = Record(**data)
+            db.add(record)
+            db.commit()
+            db.refresh(record)
+            return record
+        except Exception:
+            db.rollback()
+            raise
 
     def get_all(self, db: Session, filters: dict):
         query = db.query(Record)
@@ -31,12 +35,20 @@ class RecordRepository:
         return db.query(Record).filter(Record.id == record_id).first()
 
     def update(self, db: Session, record, data: dict):
-        for key, value in data.items():
-            setattr(record, key, value)
-        db.commit()
-        db.refresh(record)
-        return record
+        try:
+            for key, value in data.items():
+                setattr(record, key, value)
+            db.commit()
+            db.refresh(record)
+            return record
+        except Exception:
+            db.rollback()
+            raise
 
     def delete(self, db: Session, record):
-        db.delete(record)
-        db.commit()
+        try:
+            db.delete(record)
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
