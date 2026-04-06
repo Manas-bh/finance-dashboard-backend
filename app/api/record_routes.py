@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from datetime import date
 
 from app.db.session import get_db
-from app.schemas.record import RecordCreate, RecordResponse
+from app.schemas.record import RecordCreate, RecordResponse, RecordTypeEnum, RecordUpdate
 from app.services.record_service import RecordService
 from app.core.security import require_role
 
@@ -17,12 +17,25 @@ def create_record(
     db: Session = Depends(get_db),
     user=Depends(require_role(["admin"]))
 ):
-    return service.create_record(db, payload.dict(), user)
+    return service.create_record(db, payload.model_dump(), user)
+
+# Get a single record (Analyst/Admin)
+@router.get("/{record_id}", response_model=RecordResponse)
+def get_record(
+    record_id: str,
+    db: Session = Depends(get_db),
+    user=Depends(require_role(["analyst", "admin"]))
+):
+    record = service.get_record(db, record_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Record not found")
+
+    return record
 
 # Get records with filters (Analyst/Admin)
 @router.get("/", response_model=list[RecordResponse])
 def get_records(
-    type: str | None = None,
+    type: RecordTypeEnum | None = None,
     category: str | None = None,
     start_date: date | None = None,
     end_date: date | None = None,
@@ -41,7 +54,7 @@ def get_records(
 @router.put("/{record_id}", response_model=RecordResponse)
 def update_record(
     record_id: str,
-    payload: dict,
+    payload: RecordUpdate,
     db: Session = Depends(get_db),
     user=Depends(require_role(["admin"]))
 ):
@@ -49,7 +62,7 @@ def update_record(
     if not record:
         raise HTTPException(status_code=404, detail="Record not found")
 
-    return service.update_record(db, record, payload)
+    return service.update_record(db, record, payload.model_dump(exclude_unset=True))
 
 # Delete record
 @router.delete("/{record_id}")

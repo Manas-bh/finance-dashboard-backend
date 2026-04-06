@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import logging
 
 from fastapi import FastAPI
@@ -14,17 +15,20 @@ from app.api.record_routes import router as record_router
 from app.api.dashboard_routes import router as dashboard_router
 from app.api.auth_routes import router as auth_router
 
-app = FastAPI(title="Finance Dashboard API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="Finance Dashboard API", lifespan=lifespan)
 logger = logging.getLogger(__name__)
 
 app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(user_router)
 app.include_router(record_router)
-
-@app.on_event("startup")
-def on_startup():
-    Base.metadata.create_all(bind=engine)
 
 # Handle HTTPException
 @app.exception_handler(HTTPException)

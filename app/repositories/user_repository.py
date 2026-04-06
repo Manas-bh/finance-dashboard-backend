@@ -17,6 +17,9 @@ class UserRepository:
     def get_all(self, db: Session):
         return db.query(User).all()
 
+    def get_by_email(self, db: Session, email: str):
+        return db.query(User).filter(User.email == email).first()
+
     def get_by_id(self, db: Session, user_id: str):
         return db.query(User).filter(User.id == user_id).first()
 
